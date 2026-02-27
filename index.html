@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>n1zixium — Hypixel Skyblock Pack</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAoUlEQVR42uWWOw7AMAhDc9jc/wqtlAGhKFBsQhSpHtvabyi/1u7RM1QYrVUYvQ3jZGUxQT+DITxRS+S7PkTaI9FanxigxrstoF2WT60sHxMFiN8qf4uBAaxec/48CbDKYT9gYpQANKMKMDFKAPLq5wBptOUISQGEsUxx2PCw0+U4CQYkJ3Z0JRA7B1iF6NYkDwBi7xdeLhffXoeux0P3L60XE8o4IL+tFxIAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAoUlEQVR42uWWOw7AMAhDc9jc/wqtlAGhKFBsQhSpHtvabyi/1u7RM1QYrVUYvQ3jZGUxQT+DITxRS+S7PkTaI9FanxigxrstoF2WT60sHxMFiN8qf4uBAaxec/48CbDKYT9gYpQANKMKMDFKAPLq5wBptOUISQGEsUxx2PCw0+U4CQYkJ3Z0JRA7B1iF6NYkDwBi7xdeLhffXoeux0P3L60XE8o4IL+tFxIAAAAASUVORK5CYII=">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Mulish:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000;
+    --bg2: #080808;
+    --surface: #0f0f0f;
+    --border: rgba(255,255,255,0.1);
+    --text: #fff;
+    --muted: rgba(255,255,255,0.45);
+    --accent: #fff;
+    --btn-bg: #fff;
+    --btn-text: #000;
+    --btn-outline-text: #fff;
+    --nav-bg: rgba(0,0,0,0.85);
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.1);
+    --sidebar-text: rgba(255,255,255,0.3);
+    --figure-stroke: rgba(255,255,255,0.25);
+    --figure-node: rgba(255,255,255,0.5);
+    --shadow: rgba(255,255,255,0.08);
+  }
+  [data-theme="light"] {
+    --bg: #f5f5f5;
+    --bg2: #ececec;
+    --surface: #e8e8e8;
+    --border: rgba(0,0,0,0.1);
+    --text: #000;
+    --muted: rgba(0,0,0,0.45);
+    --accent: #000;
+    --btn-bg: #000;
+    --btn-text: #fff;
+    --btn-outline-text: #000;
+    --nav-bg: rgba(245,245,245,0.9);
+    --card-bg: rgba(0,0,0,0.04);
+    --card-border: rgba(0,0,0,0.12);
+    --sidebar-text: rgba(0,0,0,0.3);
+    --figure-stroke: rgba(0,0,0,0.2);
+    --figure-node: rgba(0,0,0,0.4);
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: #000; }
+
+  body {
+    background: #000;
+    color: var(--text);
+    font-family: 'Mulish', sans-serif;
+    overflow-x: hidden;
+    transition: color 0.4s;
+  }
+
+  [data-theme="light"] body,
+  [data-theme="light"] html {
+    background: #f0f0f0;
+  }
+
+  /* ── CANVAS ── */
+  #canvas {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center;
+    padding: 0 48px;
+    height: 64px;
+    transition: background .4s, border-color .4s;
+  }
+  [data-theme="light"] nav {
+    background: rgba(240,240,240,0.92);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; flex-shrink: 0;
+    margin-right: 48px;
+    position: relative;
+  }
+  .nav-logo svg {
+    width: 36px; height: 36px;
+    transition: transform .3s;
+  }
+  .nav-logo:hover svg { transform: rotate(45deg); }
+  .nav-logo-letter {
+    position: absolute;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    transition: color .4s;
+    letter-spacing: -0.05em;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px; flex: 1;
+  }
+  .nav-links a {
+    font-family: 'Mulish', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--text);
+    transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-right {
+    display: flex; align-items: center; gap: 16px; margin-left: auto;
+  }
+
+  /* Language toggle */
+  .lang-toggle {
+    display: flex; align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .lang-btn {
+    padding: 6px 12px;
+    color: var(--muted);
+    transition: color .25s, background .25s;
+  }
+  .lang-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    transition: background .3s, border-color .3s;
+    font-size: 16px;
+  }
+  .theme-toggle:hover { background: var(--text); }
+  .theme-toggle:hover svg { stroke: var(--bg); }
+  .theme-toggle svg {
+    width: 16px; height: 16px;
+    stroke: var(--text); fill: none;
+    stroke-width: 1.5;
+    transition: stroke .3s;
+  }
+
+  .nav-btn {
+    padding: 8px 20px;
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    transition: background .25s, color .25s, border-color .25s;
+    border-radius: 2px;
+  }
+  .nav-btn:hover {
+    background: var(--text); color: var(--bg);
+    border-color: var(--text);
+  }
+  .nav-btn.primary {
+    background: var(--btn-bg); color: var(--btn-text);
+    border-color: var(--btn-bg);
+  }
+  .nav-btn.primary:hover { opacity: 0.85; }
+
+  /* ── SIDEBAR ── */
+  .sidebar-left, .sidebar-right {
+    position: fixed; top: 50%; z-index: 100;
+    pointer-events: none;
+  }
+  .sidebar-left {
+    left: 0;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    padding: 0 16px;
+  }
+  .sidebar-right {
+    right: 0;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    padding: 0 16px;
+  }
+  .sidebar-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 8px; font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--sidebar-text);
+    transition: color .4s;
+  }
+
+  /* Page dots */
+  .page-dots {
+    position: fixed; left: 24px; top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background .3s, transform .3s;
+  }
+  .dot.active {
+    background: var(--text);
+    transform: scale(1.4);
+  }
+
+  /* VER badge */
+  .ver-badge {
+    position: fixed; left: 16px; bottom: 40px;
+    z-index: 100;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 7px; font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--sidebar-text);
+    transition: color .4s;
+  }
+
+  /* ── SECTIONS ── */
+  .page-section {
+    position: relative; z-index: 10;
+    padding: 100px 80px;
+    display: flex; align-items: center;
+  }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    padding: 0 80px;
+    padding-top: 64px;
+  }
+  .hero-content { max-width: 640px; }
+  .hero-eyebrow {
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fade-up .7s .2s forwards;
+  }
+  h1.hero-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fade-up .7s .4s forwards;
+    transition: color .4s;
+  }
+  h1.hero-title em {
+    font-style: normal;
+    color: var(--muted);
+  }
+  .hero-desc {
+    font-size: 14px; line-height: 1.75;
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fade-up .7s .6s forwards;
+    transition: color .4s;
+  }
+  .hero-btns {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    opacity: 0;
+    animation: fade-up .7s .8s forwards;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 32px;
+    font-family: 'Mulish', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    text-decoration: none; border: none;
+    border-radius: 2px;
+    transition: opacity .25s, transform .25s, background .3s, color .3s;
+    position: relative; overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.1);
+    transform: translateX(-100%);
+    transition: transform .4s;
+  }
+  .btn:hover::after { transform: translateX(0); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-solid {
+    background: var(--btn-bg); color: var(--btn-text);
+    border: 1px solid var(--btn-bg);
+  }
+  .btn-outline {
+    background: transparent; color: var(--btn-outline-text);
+    border: 1px solid var(--card-border);
+  }
+  .btn-icon { font-size: 13px; }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    justify-content: center;
+  }
+  .about-inner {
+    max-width: 680px; text-align: center;
+  }
+  .section-tag {
+    display: inline-block;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 8px; font-weight: 700;
+    letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    border-radius: 1px;
+    padding: 6px 16px;
+    margin-bottom: 40px;
+    transition: color .4s, border-color .4s;
+  }
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 40px;
+    transition: color .4s;
+  }
+  .section-title span { color: var(--muted); }
+  .about-text {
+    font-size: 15px; line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 20px;
+    transition: color .4s;
+  }
+  .about-text strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* ── FEATURES ── */
+  #features {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .features-header {
+    margin-bottom: 56px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 40px 36px;
+    transition: background .3s, border-color .3s, transform .3s, box-shadow .3s;
+    cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--text), transparent);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .card:hover {
+    border-color: var(--text);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px var(--shadow);
+  }
+  .card:hover::before { opacity: 0.5; }
+  .card-icon {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    transition: border-color .3s;
+  }
+  .card:hover .card-icon { border-color: var(--text); }
+  .card-icon svg {
+    width: 20px; height: 20px;
+    stroke: var(--text); fill: none;
+    stroke-width: 1.5;
+    transition: stroke .4s;
+  }
+  .card-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 16px;
+    transition: color .4s;
+  }
+  .card-desc {
+    font-size: 13px; line-height: 1.7;
+    color: var(--muted);
+    transition: color .4s;
+  }
+
+  /* ── DOWNLOAD ── */
+  #download {
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .download-box {
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 80px 100px;
+    max-width: 800px;
+    width: 100%;
+    position: relative;
+    background: var(--card-bg);
+    transition: background .4s, border-color .4s;
+  }
+  .download-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, var(--shadow), transparent 60%);
+    pointer-events: none;
+  }
+  .download-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 16px;
+    transition: color .4s;
+  }
+  .download-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    line-height: 1.7;
+    transition: color .4s;
+  }
+  .download-meta {
+    display: flex; justify-content: center; gap: 48px;
+    margin-bottom: 48px; flex-wrap: wrap;
+  }
+  .meta-item { text-align: center; }
+  .meta-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--text); margin-bottom: 4px;
+    transition: color .4s;
+  }
+  .meta-key {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted);
+    transition: color .4s;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 10;
+    border-top: 1px solid var(--border);
+    padding: 32px 80px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    transition: border-color .4s;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px; font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: color .4s;
+  }
+  .footer-by {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+    transition: color .4s;
+  }
+  .footer-by span { color: var(--text); }
+  .footer-note {
+    font-size: 10px; color: var(--muted);
+    text-align: right; line-height: 1.6;
+    transition: color .4s;
+  }
+
+  /* ── REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-d1 { transition-delay: .1s; }
+  .reveal-d2 { transition-delay: .2s; }
+  .reveal-d3 { transition-delay: .3s; }
+  .reveal-d4 { transition-delay: .4s; }
+  .reveal-d5 { transition-delay: .5s; }
+
+  /* ── CONTACT ── */
+  #contacts {
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .contact-grid {
+    display: flex; gap: 16px; margin-top: 48px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .contact-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 32px 40px;
+    min-width: 200px;
+    transition: background .3s, border-color .3s, transform .3s;
+  }
+  .contact-card:hover {
+    border-color: var(--text);
+    transform: translateY(-3px);
+  }
+  .contact-card-label {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .contact-card-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ── SECTIONS — полностью прозрачные, фон — чистый чёрный canvas ── */
+  .page-section, footer {
+    position: relative;
+    z-index: 10;
+    background: transparent !important;
+  }
+  .page-section::before { display: none; }
+
+  /* карточки и download-box: почти прозрачные, чтобы фон просвечивал */
+  .card, .contact-card, .download-box {
+    background: rgba(255,255,255,0.03) !important;
+  }
+  [data-theme="light"] .card,
+  [data-theme="light"] .contact-card,
+  [data-theme="light"] .download-box {
+    background: rgba(0,0,0,0.04) !important;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .page-section { padding: 64px 24px; }
+    #home { padding: 0 24px; padding-top: 64px; }
+    .cards-grid { grid-template-columns: 1fr !important; }
+    .download-box { padding: 40px 24px; }
+    footer { padding: 28px 24px; }
+    .nav-links { display: none; }
+    .sidebar-left, .sidebar-right, .page-dots, .ver-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating figures canvas -->
+<canvas id="canvas"></canvas>
+
+<!-- Sidebar decorations -->
+<div class="sidebar-left"><span class="sidebar-text">N1ZIXIUM VISUALS</span></div>
+<div class="ver-badge">VER. 1.0.0</div>
+<div class="page-dots">
+  <div class="dot active"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="18,2 34,10 34,26 18,34 2,26 2,10" stroke="var(--text)" stroke-width="1" fill="none" style="transition:stroke .4s"/>
+    </svg>
+    <span class="nav-logo-letter" data-ru="n" data-en="n">n</span>
+  </div>
+
+  <div class="nav-links">
+    <a href="#home" data-ru="Главная" data-en="Home">Главная</a>
+    <a href="#about" data-ru="О сборке" data-en="About">О сборке</a>
+    <a href="#features" data-ru="Возможности" data-en="Features">Возможности</a>
+    <a href="#contacts" data-ru="Контакты" data-en="Contacts">Контакты</a>
+  </div>
+
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <div class="lang-btn active" id="lang-ru" onclick="setLang('ru')">RU</div>
+      <div class="lang-btn" id="lang-en" onclick="setLang('en')">EN</div>
+    </div>
+    <div class="theme-toggle" id="theme-toggle" title="Toggle theme">
+      <svg id="theme-icon-dark" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="theme-icon-light" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </div>
+    <a href="#download" class="nav-btn primary" data-ru="⬇ Скачать сборку" data-en="⬇ Download">⬇ Скачать сборку</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="page-section" id="home">
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-ru="Hypixel Skyblock · Minecraft 1.21.10" data-en="Hypixel Skyblock · Minecraft 1.21.10">Hypixel Skyblock · Minecraft 1.21.10</div>
+    <h1 class="hero-title" data-ru="Преобрази<br>свой опыт<br><em>в Minecraft.</em>" data-en="Transform<br>your experience<br><em>in Minecraft.</em>">Преобрази<br>свой опыт<br><em>в Minecraft.</em></h1>
+    <p class="hero-desc" data-ru="n1zixium — сборка, где каждый мод на своём месте. Максимальная производительность, инструменты которые реально упрощают игру, и визуал, от которого не оторвать взгляд." data-en="n1zixium — a pack where every mod has its place. Maximum performance, tools that genuinely simplify the game, and visuals you can't look away from.">n1zixium — сборка, где каждый мод на своём месте. Максимальная производительность, инструменты которые реально упрощают игру, и визуал, от которого не оторвать взгляд.</p>
+    <div class="hero-btns">
+      <a href="#features" class="btn btn-outline"><span class="btn-icon">◎</span><span data-ru="Исследовать сборку" data-en="Explore pack">Исследовать сборку</span></a>
+      <a href="#download" class="btn btn-solid"><span class="btn-icon">⬇</span><span data-ru="Скачать сборку" data-en="Download pack">Скачать сборку</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section class="page-section" id="about">
+  <div class="about-inner">
+    <div class="section-tag reveal" data-ru="О сборке" data-en="About the pack">О сборке</div>
+    <h2 class="section-title reveal reveal-d1" data-ru="О <span>n1zixium</span>" data-en="About <span>n1zixium</span>">О <span>n1zixium</span></h2>
+    <p class="about-text reveal reveal-d2"><strong>n1zixium</strong><span data-ru=" — это не просто очередной набор модов. Это комплексная визуальная и техническая переработка Hypixel Skyblock, созданная специально для тех, кто ценит эстетику, чистый экран и тотальный контроль в игре." data-en=" — this is not just another mod pack. It's a complete visual and technical overhaul of Hypixel Skyblock, designed for those who value aesthetics, a clean screen and total in-game control."> — это не просто очередной набор модов. Это комплексная визуальная и техническая переработка Hypixel Skyblock, созданная специально для тех, кто ценит эстетику, чистый экран и тотальный контроль в игре.</span></p>
+    <p class="about-text reveal reveal-d3" data-ru="Мы убрали визуальный мусор и прокачали самое важное. Сборка заменяет стандартные эффекты на стильные, минималистичные и плавные анимации, которые делают картинку «дорогой», но не перегружают экран во время напряжённых сессий." data-en="We removed visual noise and upgraded what matters. The pack replaces standard effects with stylish, minimalist and smooth animations that make the picture look premium, without overloading your screen during intense sessions.">Мы убрали визуальный мусор и прокачали самое важное. Сборка заменяет стандартные эффекты на стильные, минималистичные и плавные анимации, которые делают картинку «дорогой», но не перегружают экран во время напряжённых сессий.</p>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="page-section" id="features">
+  <div class="features-header reveal" style="max-width:1100px; width:100%; text-align:center; margin-bottom: 0;">
+    <div class="section-tag" data-ru="Возможности" data-en="Features">Возможности</div>
+    <h2 class="section-title reveal reveal-d1" style="margin-top:24px;" data-ru="Преимущества <span>сборки</span>" data-en="Pack <span>advantages</span>">Преимущества <span>сборки</span></h2>
+  </div>
+  <div class="cards-grid" style="max-width:1100px; grid-template-columns: repeat(3,1fr);">
+
+    <!-- Карточка 1: Полезные моды -->
+    <div class="card reveal">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="card-title" data-ru="Полезные моды" data-en="Useful Mods">Полезные моды</div>
+      <p class="card-desc" data-ru="Тщательно подобранный набор модов для Minecraft 1.21.10 — только то, что реально помогает в игре. Никакого мусора, только полезные инструменты для Hypixel Skyblock." data-en="A carefully curated set of mods for Minecraft 1.21.10 — only what actually helps in-game. No bloat, only useful tools for Hypixel Skyblock.">Тщательно подобранный набор модов для Minecraft 1.21.10 — только то, что реально помогает в игре. Никакого мусора, только полезные инструменты для Hypixel Skyblock.</p>
+    </div>
+
+    <!-- Карточка 2: Максимальный FPS -->
+    <div class="card reveal reveal-d2">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <div class="card-title" data-ru="Максимальный FPS" data-en="Maximum FPS">Максимальный FPS</div>
+      <p class="card-desc" data-ru="Сборка оптимизирована до предела. Стабильные кадры в самых нагруженных локациях, без лагов и просадок — даже на слабых машинах." data-en="The pack is optimized to the limit. Stable frames in the most loaded locations, no lags or drops — even on weak machines.">Сборка оптимизирована до предела. Стабильные кадры в самых нагруженных локациях, без лагов и просадок — даже на слабых машинах.</p>
+    </div>
+
+    <!-- Карточка 3: Визуал -->
+    <div class="card reveal reveal-d3">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/></svg>
+      </div>
+      <div class="card-title" data-ru="Визуал" data-en="Visuals">Визуал</div>
+      <p class="card-desc" data-ru="Стильные текстуры, кастомные эффекты и улучшенный интерфейс. Minecraft выглядит дорого и чисто — без перегруза экрана во время игры." data-en="Stylish textures, custom effects and an improved interface. Minecraft looks premium and clean — without overloading your screen during gameplay.">Стильные текстуры, кастомные эффекты и улучшенный интерфейс. Minecraft выглядит дорого и чисто — без перегруза экрана во время игры.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── DOWNLOAD ── -->
+<section class="page-section" id="download">
+  <div class="download-box reveal">
+    <div class="section-tag" style="margin-bottom:32px;" data-ru="Скачать сборку" data-en="Download pack">Скачать сборку</div>
+    <div class="download-title" data-ru="Начни играть правильно" data-en="Start playing the right way">Начни играть правильно</div>
+    <p class="download-sub" data-ru="Полная установка занимает менее 5 минут. Совместимо с Prism Launcher, MultiMC и официальным лаунчером." data-en="Full installation takes less than 5 minutes. Compatible with Prism Launcher, MultiMC and the official launcher.">Полная установка занимает менее 5 минут. Совместимо с Prism Launcher, MultiMC и официальным лаунчером.</p>
+    <div class="download-meta reveal reveal-d1">
+      <div class="meta-item"><div class="meta-val">v1.0.0</div><div class="meta-key" data-ru="Версия" data-en="Version">Версия</div></div>
+      <div class="meta-item"><div class="meta-val">290 MB</div><div class="meta-key" data-ru="Размер" data-en="Size">Размер</div></div>
+      <div class="meta-item"><div class="meta-val">1.21.10</div><div class="meta-key" data-ru="Minecraft" data-en="Minecraft">Minecraft</div></div>
+      <div class="meta-item"><div class="meta-val" data-ru="Бесплатно" data-en="Free">Бесплатно</div><div class="meta-key" data-ru="Цена" data-en="Price">Цена</div></div>
+    </div>
+    <div class="hero-btns" style="justify-content:center;" class="reveal reveal-d2">
+      <a href="https://drive.google.com/uc?export=download&id=1IwbZEvcyvvdjhfm7wdkqlGLxms8txenh" class="btn btn-solid"><span class="btn-icon">⬇</span><span data-ru="Скачать сборку" data-en="Download pack">Скачать сборку</span></a>
+      <a href="https://modrinth.com/app" target="_blank" class="btn btn-outline"><span class="btn-icon" style="display:flex;align-items:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.006 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 2.18a9.82 9.82 0 0 1 9.814 9.814 9.818 9.818 0 0 1-6.451 9.21v-3.544a3.31 3.31 0 0 0-.937-2.617 5.88 5.88 0 0 0 1.57-1.148 5.943 5.943 0 0 0 1.562-3.94 5.884 5.884 0 0 0-1.087-3.428l1.818-1.818a.748.748 0 0 0 0-1.056.748.748 0 0 0-1.057 0l-1.843 1.843a5.896 5.896 0 0 0-3.389-1.057 5.9 5.9 0 0 0-3.39 1.057L6.75 5.653a.748.748 0 0 0 0 1.056.748.748 0 0 0 1.057 0l1.818-1.818a5.884 5.884 0 0 0-1.087 3.428 5.943 5.943 0 0 0 1.562 3.94 5.88 5.88 0 0 0 1.57 1.148 3.31 3.31 0 0 0-.937 2.617v3.545A9.82 9.82 0 0 1 2.187 12 9.82 9.82 0 0 1 12.006 2.18z"/></svg>
+      </span><span data-ru="Modrinth App" data-en="Modrinth App">Modrinth App</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACTS ── -->
+<section class="page-section" id="contacts">
+  <div class="about-inner">
+    <div class="section-tag reveal" data-ru="Контакты" data-en="Contacts">Контакты</div>
+    <h2 class="section-title reveal reveal-d1" data-ru="Связаться <span>с нами</span>" data-en="Get in <span>touch</span>">Связаться <span>с нами</span></h2>
+    <p class="about-text reveal reveal-d2" data-ru="Вопросы по установке, предложения и отчёты об ошибках — мы всегда на связи." data-en="Installation questions, suggestions and bug reports — we're always available.">Вопросы по установке, предложения и отчёты об ошибках — мы всегда на связи.</p>
+    <div class="contact-grid reveal reveal-d3">
+      <div class="contact-card">
+        <div class="contact-card-label">Discord</div>
+        <div class="contact-card-val">n1zixxx</div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-label">Telegram</div>
+        <div class="contact-card-val">@n1zixxx</div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-label">GitHub</div>
+        <div class="contact-card-val">n1zixxx</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div>
+    <div class="footer-brand">n1zixium</div>
+    <div class="footer-by" data-ru="by <span>n1zixxx</span>" data-en="by <span>n1zixxx</span>">by <span>n1zixxx</span></div>
+  </div>
+  <div class="footer-note" data-ru="Не является официальным проектом Mojang или Hypixel.<br>Minecraft® — торговая марка Microsoft Corporation." data-en="Not an official Mojang or Hypixel project.<br>Minecraft® is a trademark of Microsoft Corporation.">Не является официальным проектом Mojang или Hypixel.<br>Minecraft® — торговая марка Microsoft Corporation.</div>
+</footer>
+
+<script>
+// ─── THEME TOGGLE ───
+const html = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
+const iconDark = document.getElementById('theme-icon-dark');
+const iconLight = document.getElementById('theme-icon-light');
+let isDark = true;
+themeToggle.addEventListener('click', () => {
+  isDark = !isDark;
+  html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.body.style.background = isDark ? '#000' : '#f0f0f0';
+  iconDark.style.display = isDark ? 'block' : 'none';
+  iconLight.style.display = isDark ? 'none' : 'block';
+});
+
+// ─── LANGUAGE ───
+let currentLang = 'ru';
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.querySelectorAll('[data-ru]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (!val) return;
+    if (el.tagName === 'H1' || el.tagName === 'H2') { el.innerHTML = val; }
+    else if (el.tagName === 'SPAN' || el.tagName === 'A') { el.innerHTML = val; }
+    else { el.innerHTML = val; }
+  });
+}
+
+// ─── CANVAS BACKGROUND — точная копия референса ───
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let W, H;
+let tris = []; // треугольники
+let allNodes = []; // все вершины для рисования связей между близкими точками
+
+function rnd(a, b) { return a + Math.random() * (b - a); }
+
+// Создаём треугольник с 3 вершинами
+function createTri() {
+  const cx = rnd(-60, W + 60);
+  const cy = rnd(-60, H + 60);
+  const size = rnd(22, 90); // разные размеры, как на картинке
+  const rot = rnd(0, Math.PI * 2);
+  const speed = rnd(0.003, 0.009);
+  const rotDir = Math.random() < 0.5 ? 1 : -1;
+  const vx = rnd(-0.15, 0.15);
+  const vy = rnd(-0.35, -0.08);
+  const alpha = rnd(0.25, 0.65); // яркость как на скрине — видимые, чёткие
+
+  // Вычисляем 3 вершины треугольника
+  function getVerts(cx, cy, size, rot) {
+    return [0, 1, 2].map(i => {
+      const a = rot + (i / 3) * Math.PI * 2;
+      return { x: cx + size * Math.cos(a), y: cy + size * Math.sin(a) };
+    });
+  }
+
+  return { cx, cy, size, rot, rotDir, speed, vx, vy, alpha, getVerts };
+}
+
+function initCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  tris = Array.from({ length: 52 }, createTri);
+}
+
+function getColor(alpha) {
+  const dark = html.getAttribute('data-theme') !== 'light';
+  return dark
+    ? `rgba(255,255,255,${alpha})`
+    : `rgba(20,20,20,${alpha * 0.75})`;
+}
+
+function drawTri(t) {
+  t.rot += t.speed * t.rotDir;
+  t.cx += t.vx;
+  t.cy += t.vy;
+
+  // Оборачиваем по границам
+  if (t.cy < -120) { t.cy = H + 100; t.cx = rnd(0, W); }
+  if (t.cx < -120) t.cx = W + 100;
+  if (t.cx > W + 120) t.cx = -100;
+
+  const verts = t.getVerts(t.cx, t.cy, t.size, t.rot);
+
+  // 1. Рисуем внешний треугольник
+  ctx.beginPath();
+  ctx.moveTo(verts[0].x, verts[0].y);
+  ctx.lineTo(verts[1].x, verts[1].y);
+  ctx.lineTo(verts[2].x, verts[2].y);
+  ctx.closePath();
+  ctx.strokeStyle = getColor(t.alpha * 0.75);
+  ctx.lineWidth = 0.85;
+  ctx.stroke();
+
+  // 2. Рисуем внутренний треугольник (меньше, повёрнут) — эффект как на картинке
+  const innerVerts = t.getVerts(t.cx, t.cy, t.size * 0.48, t.rot + Math.PI / 3);
+  ctx.beginPath();
+  ctx.moveTo(innerVerts[0].x, innerVerts[0].y);
+  ctx.lineTo(innerVerts[1].x, innerVerts[1].y);
+  ctx.lineTo(innerVerts[2].x, innerVerts[2].y);
+  ctx.closePath();
+  ctx.strokeStyle = getColor(t.alpha * 0.45);
+  ctx.lineWidth = 0.6;
+  ctx.stroke();
+
+  // 3. Линии от вершин внешнего к вершинам внутреннего
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(verts[i].x, verts[i].y);
+    ctx.lineTo(innerVerts[i].x, innerVerts[i].y);
+    ctx.strokeStyle = getColor(t.alpha * 0.3);
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  // 4. Точки-узлы на вершинах внешнего треугольника
+  for (const v of verts) {
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = getColor(t.alpha);
+    ctx.fill();
+  }
+
+  // 5. Маленькие точки на вершинах внутреннего
+  for (const v of innerVerts) {
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = getColor(t.alpha * 0.6);
+    ctx.fill();
+  }
+
+  return verts;
+}
+
+// Рисуем тонкие линии между близкими вершинами разных треугольников — паутина
+function drawConnections(allVerts) {
+  const dark = html.getAttribute('data-theme') !== 'light';
+  const maxDist = 130;
+  for (let i = 0; i < allVerts.length; i++) {
+    for (let j = i + 1; j < allVerts.length; j++) {
+      const dx = allVerts[i].x - allVerts[j].x;
+      const dy = allVerts[i].y - allVerts[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < maxDist) {
+        const a = (1 - dist / maxDist) * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(allVerts[i].x, allVerts[i].y);
+        ctx.lineTo(allVerts[j].x, allVerts[j].y);
+        ctx.strokeStyle = dark
+          ? `rgba(255,255,255,${a})`
+          : `rgba(0,0,0,${a * 0.7})`;
+        ctx.lineWidth = 0.4;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function tick() {
+  // Заливаем фон чистым цветом — чёрный или светлый
+  const dark = html.getAttribute('data-theme') !== 'light';
+  ctx.fillStyle = dark ? '#000000' : '#f0f0f0';
+  ctx.fillRect(0, 0, W, H);
+
+  const allVerts = [];
+  tris.forEach(t => {
+    const verts = drawTri(t);
+    allVerts.push(...verts);
+  });
+
+  drawConnections(allVerts);
+
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener('resize', initCanvas);
+initCanvas();
+tick();
+
+// ─── REVEAL ───
+const reveals = document.querySelectorAll('.reveal');
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+reveals.forEach(r => revObs.observe(r));
+
+// ─── PAGE DOTS ───
+const sections = ['home', 'about', 'features', 'contacts', 'download'];
+const dots = document.querySelectorAll('.dot');
+const dotObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = sections.indexOf(e.target.id);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.5 });
+sections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) dotObs.observe(el);
+});
+</script>
+</body>
+</html>
